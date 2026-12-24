@@ -17,6 +17,8 @@
     fair comparison.
 7.  Do not use the Test Set to make development decisions or adjust any
     model settings.
+8.  Each team member is responsible for selecting the optimal classification threshold for their assigned model(s) using the Validation Set, based on the same predefined criterion (e.g., maximizing F1-score).
+- The selected threshold must be documented and frozen before final Test Set evaluation.
 
 ## 2. Git Branch Assignment
 
