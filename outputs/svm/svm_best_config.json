@@ -1,0 +1,29 @@
+{
+  "model_name": "SVM (Embeddings Only)",
+  "estimator": "LinearSVC",
+  "preprocessing": "Normalizer(norm='l2')",
+  "hyperparameters": {
+    "C": 5.0,
+    "loss": "squared_hinge",
+    "penalty": "l2",
+    "dual": false,
+    "max_iter": 3000,
+    "random_state": 42
+  },
+  "calibration": {
+    "method": "Temperature Scaling (NLL minimization on Validation Set)",
+    "frozen_temperature": 0.445341
+  },
+  "threshold_selection": {
+    "criterion": "Maximize Validation F1-Score",
+    "frozen_threshold_calibrated": 0.305,
+    "frozen_threshold_uncalibrated": 0.41
+  },
+  "software_versions": {
+    "python": "3.13.1",
+    "numpy": "2.4.2",
+    "pandas": "3.0.1",
+    "scipy": "1.17.1",
+    "scikit_learn": "1.9.0"
+  }
+}

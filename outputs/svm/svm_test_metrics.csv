@@ -1,0 +1,4 @@
+Setting,Threshold,AUROC,AUPRC,F1,Precision,Sensitivity,Specificity,Accuracy,TN,FP,FN,TP
+Primary SVM (Calibrated @ 0.50),0.5,0.77782,0.74828,0.70856,0.7223,0.69533,0.73267,0.714,1099,401,457,1043
+Primary SVM (Calibrated @ Frozen 0.305),0.305,0.77782,0.74828,0.73434,0.62635,0.88733,0.47067,0.679,706,794,169,1331
+Embeddings+Meta SVM (Calibrated @ Frozen 0.334),0.334,0.78007,0.75055,0.74457,0.6515,0.86867,0.53533,0.702,803,697,197,1303
