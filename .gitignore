@@ -218,3 +218,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Large pretrained embedding checkpoints (hosted on Google Drive)
+Data/embeddings_checkpoints/
+
