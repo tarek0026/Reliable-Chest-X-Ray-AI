@@ -1,0 +1,6 @@
+# Keep local checkpoints and per-image results out of commits.
+/densenet/*
+/predictions/*
+/subgroup_analysis/*
+/statistical_reporting/*
+!*/.gitkeep
