@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chest X-ray validation | DenseNet-121 and team models</title>
+<style>
+:root{--ink:#112e43;--teal:#007d74;--blue:#295cbc;--line:#d7e2eb;--muted:#50687a}
+*{box-sizing:border-box}body{background:#eef3f7;color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif;margin:0;font-variant-numeric:tabular-nums}main,header>div{margin:auto;max-width:1160px;padding:0 30px}
+header{background:#0e2b40;color:white;padding:38px 0 52px}
+.kicker{font-weight:700;letter-spacing:.13em;text-transform:uppercase;font-size:.78rem;color:#70e3cf}
+h1{font-size:clamp(1.9rem,4.5vw,3.15rem);letter-spacing:-.046em;line-height:1.15;margin:13px 0}
+header p{margin:0;color:#d0e1ef}nav{display:flex;gap:6px 18px;flex-wrap:wrap;margin:25px 0}a{font-weight:600;color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+h2{letter-spacing:-.03em;margin:32px 0 10px;font-size:1.58rem}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:-26px}
+.cards>div,figure,section.panel{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cards>div{padding:17px 21px}.cards strong{display:block;font-size:2rem;letter-spacing:-.04em;margin:3px 0;color:var(--teal)}small,.cards span{display:block;color:var(--muted);font-size:.89rem}
+figure{margin:16px 0}img{display:block;width:100%}figcaption{padding:14px 24px;border-top:1px solid var(--line);font-size:.98rem}
+.panel{padding:24px;margin:16px 0}.panel h2{margin-top:0}.controls{display:flex;gap:20px;flex-wrap:wrap}label{font-weight:600;min-width:185px;flex:1}
+select{margin-top:6px;border-radius:7px;padding:10px;font:inherit;color:var(--ink);background:#f6fafc;border:1px solid #acbfcc;width:100%}
+#summary{margin:18px 0 14px;font-weight:600}#bars{display:grid;gap:10px}.bar{display:grid;grid-template-columns:130px 1fr 69px;gap:10px;align-items:center}.track{border-radius:7px;background:#ebf0f6;overflow:hidden;height:12px}.track i{height:100%;display:block;background:var(--teal)}.bar b{text-align:right}.bar:first-child i{background:var(--blue)}
+#counts{margin:20px 0 10px}.note{color:var(--muted);max-width:88ch}
+footer{margin:20px 0 60px;border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:.93rem}
+@media(max-width:690px){.cards{grid-template-columns:repeat(2,1fr)}.cards>div{padding:12px}main,header>div{padding:0 12px}.panel{padding:16px}.bar{grid-template-columns:102px 1fr 60px;font-size:.9rem}figure{overflow:auto}img{min-width:690px}figcaption{position:sticky;left:0}}
+@media print{body{background:#fff}nav,.controls{display:none}header{color:var(--ink);background:white;padding:10px 0 36px}header p,.kicker{color:var(--ink)}figure,.panel{break-inside:avoid}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<header><div><div class="kicker">NIH ChestX-ray14 &nbsp; / &nbsp; Milestone 2 &nbsp; / &nbsp; Validation</div>
+<h1>DenseNet‑121 performance review</h1>
+<p>3,000 images from 1,595 patients &nbsp;·&nbsp; 1,500 abnormal labels &nbsp;·&nbsp; 1,500 normal labels &nbsp;·&nbsp; Seed 42</p></div></header>
+<main>
+<div class="cards">
+{% for name,value,caption in cards %}<div><span>{{ name }}</span><strong>{{ value }}</strong><small>{{ caption }}</small></div>{% endfor %}
+</div>
+<nav><a href="#errors">Errors</a><a href="#learn">Training</a><a href="#inspect">Explore subgroups</a><a href="#compare">Model comparison</a><a href="#seeds">Training seeds</a><a href="#methods">Methods</a></nav>
+{% macro figure(id) -%}
+{% if id in charts %}<figure><img src="data:image/png;base64,{{ charts[id] }}" alt="{{ captions[id] }}"><figcaption>{{ captions[id] }}</figcaption></figure>{% endif %}
+{%- endmacro %}
+<h2 id="errors">What happens at the chosen threshold?</h2>
+{{ figure('03_errors') }}
+<h2 id="learn">Checkpoint selection and ranking</h2>
+{{ figure('01_learning') }}{{ figure('02_curves') }}
+<section class="panel" id="inspect">
+<h2>Explore the validation cohort</h2>
+<div class="controls"><label>Model<select id="model"></select></label><label>Group<select id="group"></select></label><label>Run<select id="seed"></select></label></div>
+<div aria-live="polite"><div id="summary"></div><div id="bars"></div><p id="counts"></p><small id="interval"></small><p id="reliability"></p><small id="referral"></small></div>
+</section>
+{{ figure('04_groups') }}{{ figure('05_quality') }}
+<h2 id="compare">Model comparison</h2>
+{{ figure('06_comparison') }}{{ figure('07_heatmap') }}
+<p class="note">The GLINT-CXR threshold of 0.28 comes from the checkpoint filename. Confirm it and the 512-pixel ResNet variant before final evaluation. Changing a threshold affects sensitivity, specificity and F1 while leaving AUROC unchanged.</p>
+<h2 id="seeds">Training variability</h2>
+{{ figure('08_seeds') }}
+<p class="note">Each available training run is shown separately. A single checkpoint cannot establish seed variability for the other models.</p>
+<section id="methods" class="panel">
+<h2>How to read the results</h2>
+<p>The positive label is abnormal. The decision rule uses each model’s validation threshold for every subgroup. DenseNet selects the checkpoint by validation AUROC and the threshold by maximum validation F1. Average precision summarizes the precision–recall curve.</p>
+<p>Confidence intervals use the 2.5th and 97.5th percentiles of 2,000 patient bootstrap samples. Each draw retains all images for each selected patient. These intervals describe sampling uncertainty for a fixed run. Repeated training runs measure a different source of variation.</p>
+<p>View, recorded sex, age and image characteristics may be related. Differences here are descriptive. A patient can contribute images to multiple groups. Quality bands use one-third and two-thirds quantiles from training data only.</p>
+<p>Exploratory reliability measures use the supplied scores. ECE uses 15 equally spaced bins. Each model ranks the whole validation set by binary entropy and refers the most uncertain 10%, 20% or 30%. Subgroup referral shares may differ from these overall rates. Ties use image name order.</p>
+<p>DenseNet and the embedding pipelines use CheXpert-pretrained features. The SVM uses the team’s temperature-scaled scores. ResNet uses the shared 512-pixel validation export. The comparison includes the available team checkpoints, each with its own preprocessing and threshold.</p>
+</section>
+<footer>Educational evaluation on a balanced, disease-aware sample. The team used validation data for model and threshold selection. Test performance and generalization to other settings remain unknown.</footer>
+</main>
+<script>
+const rows={{ rows | tojson }};
+const $=id=>document.getElementById(id);
+function options(el,items){el.replaceChildren(...items.map(n=>new Option(n,n)))}
+const unique=xs=>[...new Set(xs)];
+const name=r=>r.variable==='Overall'?'All images':r.variable+' / '+r.group;
+options($('model'),unique(rows.map(r=>r.model))); $('model').value='DenseNet-121';
+options($('group'),unique(rows.map(name)));
+const pct=v=>(100*v).toFixed(1)+'%';
+function refresh(){
+const r=rows.find(o=>o.model===$('model').value&&String(o.seed??'Unreported')===$('seed').value&&name(o)===$('group').value);
+$('summary').textContent=r.images.toLocaleString('en-US')+' images · '+r.patients.toLocaleString('en-US')+' patients · '+r.positives+' abnormal labels · Threshold '+r.threshold.toFixed(3);
+$('bars').replaceChildren();
+for(const [title,col] of [['AUROC','auroc'],['Avg. precision','auprc'],['Sensitivity','sensitivity'],['Specificity','specificity'],['Precision','precision'],['F1','f1'],['Accuracy','accuracy']]){
+const line=document.createElement('div');line.className='bar';
+line.innerHTML='<span>'+title+'</span><div class="track"><i style="width:'+pct(r[col])+'"></i></div><b>'+(col==='auroc'||col==='auprc'?r[col].toFixed(3):pct(r[col]))+'</b>';
+$('bars').append(line)}
+$('counts').textContent=r.tp+' true positives · '+r.fn+' false negatives · '+r.tn+' true negatives · '+r.fp+' false positives';
+$('reliability').textContent='Brier score '+r.brier.toFixed(3)+' · Calibration error '+pct(r.ece_15);
+$('referral').textContent='Group referral rates when referring 10%, 20% and 30% of all images   /   '+[r.referral_10,r.referral_20,r.referral_30].map(pct).join(' · ');
+$('interval').textContent='AUROC 95% CI '+r.auroc_low.toFixed(3)+' – '+r.auroc_high.toFixed(3)+'   /   '+r.valid_draws+' valid bootstrap samples';
+}
+function modelChange(){options($('seed'),unique(rows.filter(r=>r.model===$('model').value).map(r=>r.seed??'Unreported')));refresh()}
+$('model').onchange=modelChange;$('group').onchange=refresh;$('seed').onchange=refresh;modelChange();
+</script></body></html>
