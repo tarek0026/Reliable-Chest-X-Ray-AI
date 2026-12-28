@@ -8,6 +8,7 @@ All models use the same 3,000 validation images from 1,595 patients. Image names
 
 | Model | AUROC | 95% CI | AP | Sensitivity | Specificity | F1 | Threshold |
 |---|---:|---|---:|---:|---:|---:|---:|
+| GLINT-CXR | 0.8276 | 0.8118–0.8435 | 0.8022 | 86.4% | 63.5% | 0.7754 | 0.2800 |
 | RBF SVM | 0.7625 | 0.7450–0.7806 | 0.7371 | 86.3% | 47.1% | 0.7213 | 0.3100 |
 | ResNet-50 | 0.7590 | 0.7400–0.7782 | 0.7286 | 83.2% | 54.9% | 0.7290 | 0.2898 |
 | Logistic regression | 0.7586 | 0.7399–0.7772 | 0.7312 | 82.5% | 52.5% | 0.7175 | 0.3570 |
@@ -65,11 +66,16 @@ Image processing, acquisition view, patient characteristics and case mix can inf
 
 ## Comparison across subgroups
 
+All five models had higher AUROC on PA images than on AP images. Each model also recorded its lowest age-group AUROC in patients aged 60 or older and its highest at ages 18–39. For DenseNet, the difference between those two age groups was 0.114.
+
+GLINT-CXR had the highest observed AUROC in each of the 17 groups. The heatmap compares point estimates. The individual confidence intervals do not measure the uncertainty in a difference between models.
+
 ![Comparison heatmap](figures/densenet/07_heatmap.png)
 
 ### Input provenance
 
 - Logistic regression and the RBF SVM use the team's embeddings-only fitted pipelines from commit `a914c15`. We reconstructed the frozen CheXpert embeddings with the Phase 1 feature extraction method. The SVM margin uses its stored temperature of 0.444052 before applying the threshold. The saved SVM validation AUROC and the reproduced value agree within 0.001.
+- GLINT-CXR uses the team's partially fine-tuned checkpoint. The local reconstruction reached AUROC 0.827650 against the saved 0.827747. The threshold of 0.28 comes from the checkpoint filename. Confirm it before final evaluation. Threshold choice changes the confusion counts and F1, while AUROC and average precision use the full score ranking.
 - ResNet-50 uses the team's 512-pixel CSV with its saved 0.289795 threshold. The seed was unavailable for that export. The team also has a 224-pixel experiment. The team should confirm its final variant before test evaluation.
 - DenseNet uses the primary seed 42 and the classifier trained on this project’s patient-separated split.
 
